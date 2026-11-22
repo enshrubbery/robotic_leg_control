@@ -62,7 +62,7 @@ MOTORS = [
 
 # Outer gains from the MuJoCo tests, in Kp, Ki, Kd order.
 SIM_TUNED_PID = {
-    1: (20, 0, 0),
+    1: (20, 0, 0.2),
     2: (75, 80, 0),
     3: (75, 80, 0),
     4: (55, 55, 0),
