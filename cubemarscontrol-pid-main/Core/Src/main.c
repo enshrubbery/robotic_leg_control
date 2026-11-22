@@ -407,6 +407,7 @@ static void unpack_ak70_reply(uint8_t motor_idx)
 
     MotorState *m = uart_cmd_motor(motor_idx);
     m->fb_pos = pos;
+    m->fb_vel = vel;
     m->fb_tick = HAL_GetTick();
     m->fb_received = 1;
     if (!telemetry_due(motor_idx, m->fb_tick)) return;
@@ -433,6 +434,7 @@ static void unpack_ak40_reply(uint8_t motor_idx)
 
     MotorState *m = uart_cmd_motor(motor_idx);
     m->fb_pos = pos;
+    m->fb_vel = vel;
     m->fb_tick = HAL_GetTick();
     m->fb_received = 1;
     if (!telemetry_due(motor_idx, m->fb_tick)) return;
@@ -804,13 +806,22 @@ int main(void)
                     m->pid_integral = 0.0f;
                     m->tff = 0.0f;
                 } else {
-                    float dfb = (m->fb_pos - m->pid_prev_error) / dt;
                     m->pid_prev_error = m->fb_pos;
-                    m->pid_integral += pid_error * dt;
-                    float i_torque_max = fminf(t_max, m->pid_i_torque_limit);
-                    float i_max = (m->pid_ki > 0.001f) ? (i_torque_max / m->pid_ki) : 0.0f;
-                    if (m->pid_integral > i_max) m->pid_integral = i_max;
-                    if (m->pid_integral < -i_max) m->pid_integral = -i_max;
+                    // Use motor's own velocity feedback for the D term — much
+                    // cleaner than differentiating position over CAN intervals.
+                    float dfb = m->fb_vel;
+                    // Compute tentative output with current integral
+                    float tff_pid_unsat = m->pid_kp * pid_error
+                                       - m->pid_kd * dfb
+                                       + m->pid_ki * m->pid_integral;
+                    // Anti-windup: only accumulate integral when not saturated
+                    // in the same direction as the error
+                    int saturating = (tff_pid_unsat > t_max || tff_pid_unsat < -t_max);
+                    int same_dir   = (pid_error > 0.0f && tff_pid_unsat > t_max)
+                                  || (pid_error < 0.0f && tff_pid_unsat < -t_max);
+                    if (!(saturating && same_dir)) {
+                        m->pid_integral += pid_error * dt;
+                    }
                     tff_pid = m->pid_kp * pid_error
                             - m->pid_kd * dfb
                             + m->pid_ki * m->pid_integral;

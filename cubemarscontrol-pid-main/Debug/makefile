@@ -60,17 +60,18 @@ all: main-build
 main-build: CubeMars\ Position\ Control.elf secondary-outputs
 
 # Tool invocations
-CubeMars\ Position\ Control.elf CubeMars\ Position\ Control.map: $(OBJS) $(USER_OBJS) STM32F446RETX_FLASH.ld objects.list $(OPTIONAL_TOOL_DEPS)
-	arm-none-eabi-gcc -o "CubeMars Position Control.elf" @"objects.list" $(USER_OBJS) $(LIBS) -mcpu=cortex-m4 -T"STM32F446RETX_FLASH.ld" --specs=nosys.specs -Wl,-Map="CubeMars Position Control.map" -Wl,--gc-sections -static --specs=nano.specs -mfpu=fpv4-sp-d16 -mfloat-abi=hard -mthumb -u _printf_float -Wl,--start-group -lc -lm -Wl,--end-grouprtex-m4 -T"C:\school\Remote_Control_Code\cubemarscontrol-pid-main\STM32F446RETX_FLASH.ld" --specs=nosys.specs -Wl,-Map="CubeMars Position Control.map" -Wl,--gc-sections -static --specs=nano.specs -mfpu=fpv4-sp-d16 -mfloat-abi=hard -mthumb -u _printf_float -Wl,--start-group -lc -lm -Wl,--end-group
+CubeMars\ Position\ Control.elf CubeMars\ Position\ Control.map: $(OBJS) $(USER_OBJS) ../STM32F446RETX_FLASH.ld $(OPTIONAL_TOOL_DEPS)
+	arm-none-eabi-gcc -o "CubeMars Position Control.elf" $(OBJS) $(USER_OBJS) $(LIBS) -mcpu=cortex-m4 -T"../STM32F446RETX_FLASH.ld" --specs=nosys.specs -Wl,-Map="CubeMars Position Control.map" -Wl,--gc-sections -static --specs=nano.specs -mfpu=fpv4-sp-d16 -mfloat-abi=hard -mthumb -u _printf_float -Wl,--start-group -lc -lm -Wl,--end-group
+	arm-none-eabi-objcopy -O binary "CubeMars Position Control.elf" "CubeMars Position Control.bin"
 	@echo 'Finished building target: $@'
 	@echo ' '
 
-default.size.stdout: $(EXECUTABLES) makefile objects.list $(OPTIONAL_TOOL_DEPS)
+default.size.stdout: $(EXECUTABLES) makefile $(OPTIONAL_TOOL_DEPS)
 	arm-none-eabi-size  $(EXECUTABLES)
 	@echo 'Finished building: $@'
 	@echo ' '
 
-CubeMars\ Position\ Control.list: $(EXECUTABLES) makefile objects.list $(OPTIONAL_TOOL_DEPS)
+CubeMars\ Position\ Control.list: $(EXECUTABLES) makefile $(OPTIONAL_TOOL_DEPS)
 	arm-none-eabi-objdump -h -S $(EXECUTABLES) > "CubeMars Position Control.list"
 	@echo 'Finished building: $@'
 	@echo ' '

@@ -24,6 +24,7 @@ typedef struct {
     uint8_t enabled;
     uint8_t set_origin_pending;
     volatile float fb_pos;
+    volatile float fb_vel;
     volatile uint8_t fb_received;
     volatile uint32_t fb_tick;
     float pos_offset;

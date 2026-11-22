@@ -62,7 +62,7 @@ MOTORS = [
 
 # Outer gains from the MuJoCo tests, in Kp, Ki, Kd order.
 SIM_TUNED_PID = {
-    1: (20, 32, 0),
+    1: (20, 0, 0),
     2: (75, 80, 0),
     3: (75, 80, 0),
     4: (55, 55, 0),
@@ -160,9 +160,19 @@ class MotorPanel(QGroupBox):
         self.effort_lbl.setFont(f)
         self.effort_lbl.setMargin(3)
         self.effort_lbl.setSizePolicy(QSizePolicy.Policy.Minimum, QSizePolicy.Policy.Minimum)
+        self.accel_lbl = QLabel("Accel\n— rad/s²")
+        self.accel_lbl.setAlignment(Qt.AlignmentFlag.AlignCenter)
+        self.accel_lbl.setFrameShape(QFrame.Shape.StyledPanel)
+        self.accel_lbl.setFont(f)
+        self.accel_lbl.setMargin(3)
+        self.accel_lbl.setSizePolicy(QSizePolicy.Policy.Minimum, QSizePolicy.Policy.Minimum)
+        self._prev_pos = None
+        self._prev_vel = None
+        self._prev_poll_time = None
         readings = QHBoxLayout()
         readings.addWidget(self.pos_lbl, 1)
         readings.addWidget(self.effort_lbl, 1)
+        readings.addWidget(self.accel_lbl, 1)
         root.addLayout(readings)
 
         self.state_lbl = QLabel("passive")
@@ -297,9 +307,27 @@ class MotorPanel(QGroupBox):
         label, unit = ("Torque", "N·m") if torque else ("Current", "A")
         value = f"{float(match[2]):+.2f}" if match else "—"
         self.effort_lbl.setText(f"{label}\n{value} {unit}")
+        now = time.monotonic()
         if pos_rad is None:
             self.pos_lbl.setText("—.———— rad")
+            self._prev_pos = None
+            self._prev_vel = None
+            self._prev_poll_time = None
+            self.accel_lbl.setText("Accel\n— rad/s²")
         else:
+            if self._prev_pos is not None and self._prev_poll_time is not None:
+                dt = now - self._prev_poll_time
+                if dt > 0.0:
+                    vel = (pos_rad - self._prev_pos) / dt
+                    if self._prev_vel is not None:
+                        accel = (vel - self._prev_vel) / dt
+                        self.accel_lbl.setText(f"Accel\n{accel:+.1f} rad/s²")
+                    self._prev_vel = vel
+            else:
+                self.accel_lbl.setText("Accel\n— rad/s²")
+                self._prev_vel = None
+            self._prev_pos = pos_rad
+            self._prev_poll_time = now
             self.pos_lbl.setText(f"{pos_rad:+.4f} rad\n{pos_rad * RAD2DEG:+.1f}°")
         if enabled:
             self.state_lbl.setText("ENABLED")
@@ -416,7 +444,7 @@ class MotorGUI(QWidget):
         # Poll live state on the GUI thread.
         self.timer = QTimer(self)
         self.timer.timeout.connect(self.poll_state)
-        self.timer.setInterval(100)
+        self.timer.setInterval(50)
 
         self.refresh_ports()
         self.set_connected(False)

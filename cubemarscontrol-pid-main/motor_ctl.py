@@ -54,9 +54,9 @@ DEG2RAD = 0.017453292519943295
 # Jogs track a software setpoint, but it is never allowed to run more than this
 # far ahead of the motor's real position. Keeps relative jogging deterministic
 # (so + and - always mirror) while preventing setpoint runaway when the motor
-# stalls or hits a joint limit -- and stays well under the firmware's 1.0 rad
-# PID safety-kill threshold (main.c). Jog back always responds immediately.
-MAX_FOLLOW_ERR = 0.5       # rad
+# stalls or hits a joint limit. The firmware independently disables the outer PID
+# if tracking error exceeds 1.0 rad.
+MAX_FOLLOW_ERR = math.pi   # rad
 
 # parses both feedback formats:
 #   [M1] pos=0.247 rad  vel=...
