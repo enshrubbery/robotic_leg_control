@@ -1,0 +1,66 @@
+[
+ {
+  "name": "left_ankle_outer_loop",
+  "link_a": "left_ankle_outer_rod_link",
+  "point_a": [
+   -0.1180673532487701,
+   0.002395653967551481,
+   -0.32947588825117075
+  ],
+  "link_b": "left_foot_link",
+  "point_b": [
+   -0.04801761005614069,
+   0.028364212584974013,
+   0.022662591840429624
+  ],
+  "mates": "Coincident126"
+ },
+ {
+  "name": "left_ankle_inner_loop",
+  "link_a": "left_ankle_inner_rod_link",
+  "point_a": [
+   0.12228823314759169,
+   -0.02501279280874459,
+   0.3269861590794775
+  ],
+  "link_b": "left_ankle_inner_crank_link",
+  "point_b": [
+   -0.05185189642762572,
+   -0.018858639234103122,
+   0.02427585076145594
+  ],
+  "mates": "Coincident134"
+ },
+ {
+  "name": "right_ankle_outer_loop",
+  "link_a": "right_ankle_outer_rod_link",
+  "point_a": [
+   -0.07803421062426935,
+   0.010972645476842097,
+   -0.34101358187539715
+  ],
+  "link_b": "right_foot_link",
+  "point_b": [
+   -0.047490889674404346,
+   0.02826508499839106,
+   0.023864468734225874
+  ],
+  "mates": "Coincident137"
+ },
+ {
+  "name": "right_ankle_inner_loop",
+  "link_a": "right_ankle_inner_rod_link",
+  "point_a": [
+   0.08219909630687394,
+   -0.033560318298646696,
+   0.33855134559181516
+  ],
+  "link_b": "right_ankle_inner_crank_link",
+  "point_b": [
+   -0.05144175592339656,
+   -0.0242066077117844,
+   0.0224303423447344
+  ],
+  "mates": "Coincident138"
+ }
+]

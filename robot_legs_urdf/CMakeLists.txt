@@ -1,0 +1,6 @@
+cmake_minimum_required(VERSION 3.8)
+project(robot_legs)
+find_package(ament_cmake REQUIRED)
+install(DIRECTORY meshes DESTINATION share/${PROJECT_NAME})
+install(FILES robot_legs.urdf DESTINATION share/${PROJECT_NAME}/urdf)
+ament_package()
